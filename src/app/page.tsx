@@ -1,101 +1,123 @@
-import Image from "next/image";
+"use client";
+
+import dynamic from "next/dynamic";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+
+// Disable Server-Side Rendering (SSR) for the canvas components to prevent Hydration mismatches.
+const IcedMatchaSequence = dynamic(
+  () => import("@/components/IcedMatchaSequence"),
+  { ssr: false }
+);
+import FlavoursSection from "@/components/FlavoursSection";
 
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const [progress, setProgress] = useState(0);
+  const [isLoaded, setIsLoaded] = useState(false);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+  return (
+    <main className="relative min-h-screen bg-[#050505] text-white font-sans">
+      
+      {/* Dynamic Loader Screen */}
+      <AnimatePresence mode="wait">
+        {!isLoaded && (
+          <motion.div
+            key="loader"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#050505]"
           >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+            <div className="w-4/5 max-w-md flex flex-col items-center gap-6">
+              
+              {/* Spinner/Brand Logo Indicator */}
+              <motion.div 
+                animate={{ rotate: 360 }}
+                transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
+                className="w-8 h-8 rounded-full border border-emerald-500/20 border-t-emerald-500"
+              />
+
+              {/* Title */}
+              <h1 className="text-xs tracking-[0.4em] text-white/50 font-light uppercase select-none mt-2">
+                MATCHA LAB
+              </h1>
+
+              {/* Progress Percentage */}
+              <div className="text-4xl md:text-5xl font-extralight tracking-tighter text-white tabular-nums select-none">
+                {progress}%
+              </div>
+
+              {/* Progress Bar Container */}
+              <div className="w-full h-[1px] bg-white/10 rounded-full overflow-hidden relative">
+                <motion.div
+                  initial={{ width: "0%" }}
+                  animate={{ width: `${progress}%` }}
+                  transition={{ ease: "easeOut", duration: 0.1 }}
+                  className="h-full bg-gradient-to-r from-emerald-600 via-emerald-400 to-amber-200"
+                />
+              </div>
+
+              <div className="text-[10px] text-white/30 tracking-[0.2em] uppercase mt-2">
+                Preloading Cinematic Assets
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Floating Premium Header Navigation */}
+      <motion.header
+        initial={{ y: -50, opacity: 0 }}
+        animate={isLoaded ? { y: 0, opacity: 1 } : {}}
+        transition={{ delay: 0.5, duration: 0.8, ease: "easeOut" }}
+        className="fixed top-0 left-0 w-full z-40 px-8 py-6 flex items-center justify-between pointer-events-none"
+      >
+        <div className="text-[10px] tracking-[0.3em] font-bold text-white/80 pointer-events-auto uppercase select-none">
+          MATCHA <span className="text-emerald-500">/</span> COFFEE LAB
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+        
+        <div className="flex items-center gap-8 pointer-events-auto">
+          <a
+            href="#discover"
+            className="hidden sm:inline-block text-[9px] tracking-[0.2em] font-semibold text-white/50 hover:text-white transition-colors uppercase"
+          >
+            Story
+          </a>
+          <a
+            href="#process"
+            className="hidden sm:inline-block text-[9px] tracking-[0.2em] font-semibold text-white/50 hover:text-white transition-colors uppercase"
+          >
+            Process
+          </a>
+          <button className="px-4 py-2 border border-white/10 hover:border-white/30 bg-black/40 hover:bg-black/80 backdrop-blur-md rounded-full text-[9px] tracking-[0.2em] font-bold text-white transition-all duration-300 uppercase">
+            Taste Now
+          </button>
+        </div>
+      </motion.header>
+
+      {/* Primary Scroll-Linked Animation Section */}
+      <div className="w-full">
+        <IcedMatchaSequence
+          onProgress={setProgress}
+          onLoaded={() => setIsLoaded(true)}
+        />
+      </div>
+
+      {/* Flavours Collection Section */}
+      <div className="w-full">
+        <FlavoursSection />
+      </div>
+
+      {/* Minimal Luxury Footer */}
+      <footer className="w-full py-16 border-t border-white/5 text-center flex flex-col items-center justify-center gap-4 bg-[#050505]">
+        <div className="text-[10px] tracking-[0.3em] font-bold text-white/50 uppercase select-none">
+          MATCHA <span className="text-emerald-500">/</span> COFFEE LAB
+        </div>
+        <p className="text-[10px] tracking-[0.2em] text-white/30 uppercase mt-2">
+          © {new Date().getFullYear()} Crafted with precision.
+        </p>
       </footer>
-    </div>
+
+    </main>
   );
 }
